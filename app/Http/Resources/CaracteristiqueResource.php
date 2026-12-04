@@ -12,6 +12,7 @@ class CaracteristiqueResource extends JsonResource
         return [
             'id' => $this->id,
             'nom' => $this->nom,
+            'slug' => $this->slug,
             'description' => $this->description,
         ];
     }

@@ -12,25 +12,36 @@ use Illuminate\Support\Facades\Gate;
 
 class MaterielController extends Controller
 {
-    public function index(Request $request)
-    {
-        $query = Materiel::with([
-            'categorieMateriel',
-            'caracteristiques',
-        ]);
+   
+public function index(Request $request)
+{
+    $query = Materiel::with([
+        'categorieMateriel',
+        'caracteristiques',
+    ]);
 
-        if ($request->filled('categorie_materiel')) {
-            $slug = $request->query('categorie_materiel');
+    // Filtre par catégorie
+    if ($request->filled('categorie_materiel')) {
+        $slug = $request->query('categorie_materiel');
 
-            $query->whereHas('categorieMateriel', function ($q) use ($slug) {
-                $q->where('slug', $slug);
-            });
-        }
-
-        return MaterielResource::collection(
-            $query->latest()->paginate(10)
-        );
+        $query->whereHas('categorieMateriel', function ($q) use ($slug) {
+            $q->where('slug', $slug);
+        });
     }
+
+    // Filtre par caractéristique
+    if ($request->filled('caracteristique')) {
+        $slug = $request->query('caracteristique');
+
+        $query->whereHas('caracteristiques', function ($q) use ($slug) {
+            $q->where('slug', $slug);
+        });
+    }
+
+    return MaterielResource::collection(
+        $query->latest()->paginate(10)
+    );
+}
 
     public function store(StoreMaterielRequest $request)
     {

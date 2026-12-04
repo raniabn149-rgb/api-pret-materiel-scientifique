@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Models\User;
@@ -174,4 +173,38 @@ test('la creation valide enregistre le materiel et ses caracteristiques', functi
         'materiel_id' => $materielId,
         'caracteristique_id' => $caracteristique->id,
     ]);
+});
+// Test 7 : le filtre retourne uniquement
+// les matériels possédant la caractéristique demandée.
+test('le filtre retourne uniquement les materiels de la caracteristique demandee', function () {
+
+    $categorie = CategorieMateriel::factory()->create();
+
+    $caracteristique = Caracteristique::factory()->create([
+        'nom' => 'Électrique',
+        'slug' => 'electrique',
+    ]);
+
+    $autreCaracteristique = Caracteristique::factory()->create([
+        'nom' => 'Optique',
+        'slug' => 'optique',
+    ]);
+
+    $materiel1 = Materiel::factory()->create([
+        'categorie_materiel_id' => $categorie->id,
+    ]);
+
+    $materiel2 = Materiel::factory()->create([
+        'categorie_materiel_id' => $categorie->id,
+    ]);
+
+    $materiel1->caracteristiques()->attach($caracteristique->id);
+
+    $materiel2->caracteristiques()->attach($autreCaracteristique->id);
+
+    $response = $this->getJson('/api/materiels?caracteristique=electrique');
+
+    $response->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $materiel1->id);
 });
