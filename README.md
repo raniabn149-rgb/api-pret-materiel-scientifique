@@ -3,12 +3,16 @@
 ## Description
 
 Cette API REST permet de gérer le prêt et la consultation de matériel scientifique.
+
 Elle permet aux utilisateurs authentifiés de créer et de gérer les matériels dont ils sont responsables.
+
 Chaque matériel appartient à une catégorie et peut posséder plusieurs caractéristiques.
+
 L'API utilise Laravel, Sanctum et SQLite pour gérer les données et sécuriser les opérations.
+
 Les utilisateurs peuvent consulter les matériels publiquement et effectuer des opérations protégées après authentification.
 
-## Les quatre rôles
+## Les quatre modèles principaux
 
 | Modèle            | Rôle dans l'application                                     |
 | ----------------- | ----------------------------------------------------------- |
@@ -53,13 +57,13 @@ php artisan migrate:fresh --seed
 php artisan test
 ```
 
-Pour utiliser SQLite, vérifier dans `.env` :
+Pour utiliser SQLite, vérifier dans le fichier `.env` :
 
 ```env
 DB_CONNECTION=sqlite
 ```
 
-Démarrer le serveur :
+### Démarrer le serveur
 
 ```bash
 php artisan serve
@@ -86,6 +90,7 @@ Base URL : `http://127.0.0.1:8000/api`
 
 | Méthode   | Endpoint                    | Description                            | Authentification  |
 | --------- | --------------------------- | -------------------------------------- | ----------------- |
+| POST      | `/register`                 | Inscription d'un utilisateur           | Non               |
 | POST      | `/login`                    | Connexion et génération d'un jeton     | Non               |
 | POST      | `/logout`                   | Déconnexion et révocation du jeton     | Oui               |
 | GET       | `/user`                     | Informations de l'utilisateur connecté | Oui               |
@@ -96,24 +101,42 @@ Base URL : `http://127.0.0.1:8000/api`
 | DELETE    | `/materiels/{id}`           | Suppression d'un matériel              | Oui, propriétaire |
 | GET       | `/categorie-materiels`      | Liste des catégories                   | Non               |
 | GET       | `/categorie-materiels/{id}` | Détails d'une catégorie                | Non               |
+| GET       | `/caracteristiques`         | Liste des caractéristiques             | Non               |
+| GET       | `/caracteristiques/{id}`    | Détails d'une caractéristique          | Non               |
 
 ### Filtrage
 
-Pour afficher uniquement les matériels d'une catégorie :
+**1. Filtrer les matériels par catégorie**
 
 ```text
 GET /api/materiels?categorie_materiel=materiel-optique
 ```
 
-La valeur utilisée est le slug de la catégorie.
+**2. Filtrer les matériels par caractéristique**
+
+```text
+GET /api/materiels?caracteristique=electrique
+```
+
+**3. Filtrer les catégories par catégorie parente**
+
+```text
+GET /api/categorie-materiels?parent_id=3
+```
+
+La valeur utilisée pour les filtres par catégorie et caractéristique est leur slug.
+
+Le filtre `parent_id` utilise l'identifiant de la catégorie parente.
 
 ## Authentification par jeton
 
 L'API utilise Laravel Sanctum pour protéger les opérations d'écriture.
 
+Les étapes d'authentification sont :
+
 1. Envoyer une requête POST vers `/api/login` avec l'email et le mot de passe.
 2. Récupérer le jeton retourné dans la réponse JSON.
-3. Ajouter ce jeton dans l'en-tête Authorization des requêtes protégées.
+3. Ajouter ce jeton dans l'en-tête `Authorization` des requêtes protégées.
 
 Format :
 
@@ -123,7 +146,7 @@ Authorization: Bearer <token>
 
 La déconnexion utilise `/api/logout` et révoque le jeton courant.
 
-## Codes d'erreur
+## Codes d'erreur HTTP
 
 | Code HTTP | Signification                                 |
 | --------- | --------------------------------------------- |
@@ -143,7 +166,9 @@ Exemple de création d'un matériel avec authentification :
 curl.exe -i -X POST http://127.0.0.1:8000/api/materiels -H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Bearer <token>" -d "{\"nom\":\"Microscope de test\",\"description\":\"Matériel scientifique\",\"marque\":\"Test\",\"numero_inventaire\":\"INV-EXEMPLE-001\",\"quantite\":2,\"date_acquisition\":\"2026-12-04\",\"disponible\":true,\"categorie_materiel_id\":1,\"caracteristiques\":[3,5]}"
 ```
 
-Remplacer `<token>` par le jeton obtenu après connexion. Ne jamais publier un vrai jeton dans le README ou sur GitHub.
+Remplacer `<token>` par le jeton obtenu après connexion.
+
+Ne jamais publier un vrai jeton dans le README ou sur GitHub.
 
 ## Collection Postman
 
@@ -151,36 +176,44 @@ La collection Postman est exportée au format Collection v2.1 dans :
 
 `docs/postman/api-pret-materiel-scientifique.postman_collection.json`
 
-Elle utilise les variables :
+Elle utilise les variables suivantes :
 
 -   `base_url` : adresse de l'API, par exemple `http://127.0.0.1:8000/api`.
 -   `token` : jeton obtenu après connexion.
 
-La requête de connexion enregistre automatiquement le jeton dans la variable `token`. Les requêtes protégées utilisent ce jeton avec l'authentification Bearer.
+La requête de connexion enregistre automatiquement le jeton dans la variable `token`.
+
+Les requêtes protégées utilisent ce jeton avec l'authentification Bearer.
 
 Aucun vrai jeton ne doit être conservé dans le fichier exporté.
 
 ## Choix d'architecture
 
-### Pourquoi la ressource principale appartient-elle à l'utilisateur, et que protège la Policy ?
+### 1. Pourquoi la ressource principale appartient-elle à l'utilisateur, et que protège la Policy ?
 
-La ressource principale de notre API est le matériel scientifique, car c'est l'élément que l'utilisateur crée et gère. Chaque matériel est associé à un utilisateur grâce à la relation `user_id`.
+La ressource principale de notre API est le matériel scientifique, car c'est l'élément que l'utilisateur crée et gère.
 
-La `MaterielPolicy` protège les opérations de modification et de suppression. Elle vérifie que l'utilisateur connecté est bien le propriétaire du matériel. Par exemple, un technicien ne peut pas modifier ou supprimer le matériel créé par un autre utilisateur.
+Chaque matériel est associé à un utilisateur grâce à la relation `user_id`.
 
-### À quel besoin réel d'un utilisateur de l'API répond le filtre ?
+La `MaterielPolicy` protège les opérations de modification et de suppression. Elle vérifie que l'utilisateur connecté est bien le propriétaire du matériel.
+
+Par exemple, un technicien ne peut pas modifier ou supprimer le matériel créé par un autre utilisateur.
+
+### 2. À quel besoin réel d'un utilisateur de l'API répond le filtre ?
 
 Le filtre par catégorie permet à l'utilisateur de retrouver rapidement les matériels qui l'intéressent sans parcourir toute la liste.
 
 Par exemple, un utilisateur qui cherche un microscope ou un autre équipement optique peut afficher uniquement les matériels de la catégorie « Matériel optique » avec le slug `materiel-optique`.
 
-Cela facilite la recherche et rend la consultation de l'API plus pratique.
+Les filtres par caractéristique et par catégorie parente facilitent également la recherche et rendent la consultation de l'API plus pratique.
 
-### Quelle requête produirait un problème N+1 sans with(), et comment l'avez-vous évité ?
+### 3. Quelle requête produirait un problème N+1 sans with(), et comment l'avez-vous évité ?
 
 La requête GET `/api/materiels` retourne une liste paginée de matériels avec leur catégorie et leurs caractéristiques.
 
-Sans chargement anticipé, Laravel pourrait exécuter une requête supplémentaire pour récupérer la catégorie et les caractéristiques de chaque matériel. Cela provoquerait un problème N+1 et augmenterait le nombre de requêtes à la base de données.
+Sans chargement anticipé, Laravel pourrait exécuter une requête supplémentaire pour récupérer la catégorie et les caractéristiques de chaque matériel.
+
+Cela provoquerait un problème N+1 et augmenterait le nombre de requêtes à la base de données.
 
 Nous avons évité ce problème avec le chargement anticipé :
 
