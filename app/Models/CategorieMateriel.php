@@ -12,11 +12,25 @@ class CategorieMateriel extends Model
 
     protected $fillable = [
         'nom',
+        'slug',
         'description',
+        'parent_id',
     ];
 
     public function materiels(): HasMany
     {
         return $this->hasMany(Materiel::class);
+    }
+
+    // Catégorie parente
+    public function parent()
+    {
+        return $this->belongsTo(CategorieMateriel::class, 'parent_id');
+    }
+
+    // Sous-catégories
+    public function enfants(): HasMany
+    {
+        return $this->hasMany(CategorieMateriel::class, 'parent_id');
     }
 }
