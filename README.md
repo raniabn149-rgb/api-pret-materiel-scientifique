@@ -227,3 +227,39 @@ $query = Materiel::with([
 Nous avons également activé `Model::preventLazyLoading(! app()->isProduction())` dans `AppServiceProvider` pour détecter les chargements paresseux pendant le développement et les tests.
 
 Cette solution améliore les performances et permet de détecter plus facilement les problèmes de chargement des relations.
+
+## Captures d'écran
+
+### Liste des matériels
+
+![Liste des matériels](docs/screenshots/liste-materiels.png)
+
+### Filtrage par catégorie
+
+![Filtrage par catégorie](docs/screenshots/filtre-categorie.png)
+
+### Authentification
+
+![Authentification](docs/screenshots/authentification.png)
+
+### Tests Laravel
+
+![Tests Laravel](docs/screenshots/tests-laravel.png)
+
+## Captures d'écran
+
+### 1. Liste des matériels
+
+![Liste des matériels](docs/screenshots/01-liste-materiels.png)
+
+### 2. Filtrage par catégorie
+
+![Filtrage par catégorie](docs/screenshots/02-filtre-categorie.png)
+
+### 3. Authentification
+
+![Authentification](docs/screenshots/03-authentification.png)
+
+### 4. Tests Laravel
+
+![Tests Laravel](docs/screenshots/04-tests-laravel.png)
