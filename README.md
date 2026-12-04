@@ -1,58 +1,196 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# API de prêt de matériel scientifique
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Description
 
-## About Laravel
+Cette API REST permet de gérer le prêt et la consultation de matériel scientifique.
+Elle permet aux utilisateurs authentifiés de créer et de gérer les matériels dont ils sont responsables.
+Chaque matériel appartient à une catégorie et peut posséder plusieurs caractéristiques.
+L'API utilise Laravel, Sanctum et SQLite pour gérer les données et sécuriser les opérations.
+Les utilisateurs peuvent consulter les matériels publiquement et effectuer des opérations protégées après authentification.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Les quatre rôles
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Modèle            | Rôle dans l'application                                     |
+| ----------------- | ----------------------------------------------------------- |
+| User              | Représente l'utilisateur qui crée et gère ses matériels.    |
+| Materiel          | Ressource principale représentant un matériel scientifique. |
+| CategorieMateriel | Regroupe les matériels par catégorie.                       |
+| Caracteristique   | Représente les caractéristiques associées aux matériels.    |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Installation
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Bash
 
 ```bash
-composer require laravel/boost --dev
+git clone https://github.com/raniabn149-rgb/api-pret-materiel-scientifique.git
+cd api-pret-materiel-scientifique
 
-php artisan boost:install
+composer install
+
+cp .env.example .env
+php artisan key:generate
+
+touch database/database.sqlite
+
+php artisan migrate:fresh --seed
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### PowerShell
 
-## Contributing
+```powershell
+git clone https://github.com/raniabn149-rgb/api-pret-materiel-scientifique.git
+cd api-pret-materiel-scientifique
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+composer install
 
-## Code of Conduct
+Copy-Item .env.example .env
+php artisan key:generate
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+New-Item -ItemType File -Force database/database.sqlite
 
-## Security Vulnerabilities
+php artisan migrate:fresh --seed
+php artisan test
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Pour utiliser SQLite, vérifier dans `.env` :
 
-## License
+```env
+DB_CONNECTION=sqlite
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Démarrer le serveur :
+
+```bash
+php artisan serve
+```
+
+L'API est disponible à l'adresse :
+
+`http://127.0.0.1:8000`
+
+## Comptes de test
+
+Les comptes suivants sont créés automatiquement par le seeder.
+
+| Utilisateur | Email                  | Mot de passe |
+| ----------- | ---------------------- | ------------ |
+| Admin       | admin@example.com      | password123  |
+| Technicien  | technicien@example.com | password123  |
+
+Ces comptes sont destinés uniquement aux tests locaux.
+
+## Endpoints
+
+Base URL : `http://127.0.0.1:8000/api`
+
+| Méthode   | Endpoint                    | Description                            | Authentification  |
+| --------- | --------------------------- | -------------------------------------- | ----------------- |
+| POST      | `/login`                    | Connexion et génération d'un jeton     | Non               |
+| POST      | `/logout`                   | Déconnexion et révocation du jeton     | Oui               |
+| GET       | `/user`                     | Informations de l'utilisateur connecté | Oui               |
+| GET       | `/materiels`                | Liste paginée des matériels            | Non               |
+| GET       | `/materiels/{id}`           | Détails d'un matériel                  | Non               |
+| POST      | `/materiels`                | Création d'un matériel                 | Oui               |
+| PUT/PATCH | `/materiels/{id}`           | Modification d'un matériel             | Oui, propriétaire |
+| DELETE    | `/materiels/{id}`           | Suppression d'un matériel              | Oui, propriétaire |
+| GET       | `/categorie-materiels`      | Liste des catégories                   | Non               |
+| GET       | `/categorie-materiels/{id}` | Détails d'une catégorie                | Non               |
+
+### Filtrage
+
+Pour afficher uniquement les matériels d'une catégorie :
+
+```text
+GET /api/materiels?categorie_materiel=materiel-optique
+```
+
+La valeur utilisée est le slug de la catégorie.
+
+## Authentification par jeton
+
+L'API utilise Laravel Sanctum pour protéger les opérations d'écriture.
+
+1. Envoyer une requête POST vers `/api/login` avec l'email et le mot de passe.
+2. Récupérer le jeton retourné dans la réponse JSON.
+3. Ajouter ce jeton dans l'en-tête Authorization des requêtes protégées.
+
+Format :
+
+```text
+Authorization: Bearer <token>
+```
+
+La déconnexion utilise `/api/logout` et révoque le jeton courant.
+
+## Codes d'erreur
+
+| Code HTTP | Signification                                 |
+| --------- | --------------------------------------------- |
+| 200       | Requête réussie                               |
+| 201       | Ressource créée                               |
+| 204       | Opération réussie sans contenu                |
+| 401       | Utilisateur non authentifié ou jeton invalide |
+| 403       | Accès interdit                                |
+| 404       | Ressource introuvable                         |
+| 422       | Erreur de validation des données              |
+
+## Exemple curl.exe
+
+Exemple de création d'un matériel avec authentification :
+
+```cmd
+curl.exe -i -X POST http://127.0.0.1:8000/api/materiels -H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Bearer <token>" -d "{\"nom\":\"Microscope de test\",\"description\":\"Matériel scientifique\",\"marque\":\"Test\",\"numero_inventaire\":\"INV-EXEMPLE-001\",\"quantite\":2,\"date_acquisition\":\"2026-12-04\",\"disponible\":true,\"categorie_materiel_id\":1,\"caracteristiques\":[3,5]}"
+```
+
+Remplacer `<token>` par le jeton obtenu après connexion. Ne jamais publier un vrai jeton dans le README ou sur GitHub.
+
+## Collection Postman
+
+La collection Postman est exportée au format Collection v2.1 dans :
+
+`docs/postman/api-pret-materiel-scientifique.postman_collection.json`
+
+Elle utilise les variables :
+
+-   `base_url` : adresse de l'API, par exemple `http://127.0.0.1:8000/api`.
+-   `token` : jeton obtenu après connexion.
+
+La requête de connexion enregistre automatiquement le jeton dans la variable `token`. Les requêtes protégées utilisent ce jeton avec l'authentification Bearer.
+
+Aucun vrai jeton ne doit être conservé dans le fichier exporté.
+
+## Choix d'architecture
+
+### Pourquoi la ressource principale appartient-elle à l'utilisateur, et que protège la Policy ?
+
+La ressource principale de notre API est le matériel scientifique, car c'est l'élément que l'utilisateur crée et gère. Chaque matériel est associé à un utilisateur grâce à la relation `user_id`.
+
+La `MaterielPolicy` protège les opérations de modification et de suppression. Elle vérifie que l'utilisateur connecté est bien le propriétaire du matériel. Par exemple, un technicien ne peut pas modifier ou supprimer le matériel créé par un autre utilisateur.
+
+### À quel besoin réel d'un utilisateur de l'API répond le filtre ?
+
+Le filtre par catégorie permet à l'utilisateur de retrouver rapidement les matériels qui l'intéressent sans parcourir toute la liste.
+
+Par exemple, un utilisateur qui cherche un microscope ou un autre équipement optique peut afficher uniquement les matériels de la catégorie « Matériel optique » avec le slug `materiel-optique`.
+
+Cela facilite la recherche et rend la consultation de l'API plus pratique.
+
+### Quelle requête produirait un problème N+1 sans with(), et comment l'avez-vous évité ?
+
+La requête GET `/api/materiels` retourne une liste paginée de matériels avec leur catégorie et leurs caractéristiques.
+
+Sans chargement anticipé, Laravel pourrait exécuter une requête supplémentaire pour récupérer la catégorie et les caractéristiques de chaque matériel. Cela provoquerait un problème N+1 et augmenterait le nombre de requêtes à la base de données.
+
+Nous avons évité ce problème avec le chargement anticipé :
+
+```php
+$query = Materiel::with([
+    'categorieMateriel',
+    'caracteristiques',
+]);
+```
+
+Nous avons également activé `Model::preventLazyLoading(! app()->isProduction())` dans `AppServiceProvider` pour détecter les chargements paresseux pendant le développement et les tests.
+
+Cette solution améliore les performances et permet de détecter plus facilement les problèmes de chargement des relations.
