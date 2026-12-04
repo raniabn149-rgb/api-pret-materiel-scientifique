@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\CategorieMateriel;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class CategorieMaterielSeeder extends Seeder
 {
@@ -20,6 +21,7 @@ class CategorieMaterielSeeder extends Seeder
         foreach ($categories as $nom) {
             CategorieMateriel::create([
                 'nom' => $nom,
+                'slug' => Str::slug($nom),
                 'description' => 'Catégorie de matériel scientifique : ' . $nom,
             ]);
         }
