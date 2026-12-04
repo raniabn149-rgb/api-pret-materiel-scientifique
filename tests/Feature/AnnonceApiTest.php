@@ -208,3 +208,40 @@ test('le filtre retourne uniquement les materiels de la caracteristique demandee
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.id', $materiel1->id);
 });
+// Test 8 : le filtre retourne uniquement les sous-categories
+// de la categorie parente demandee.
+test('le filtre retourne uniquement les sous categories de la categorie parente', function () {
+
+    $parent = CategorieMateriel::factory()->create([
+        'nom' => 'Materiel scientifique',
+        'slug' => 'materiel-scientifique',
+        'parent_id' => null,
+    ]);
+
+    $enfant1 = CategorieMateriel::factory()->create([
+        'nom' => 'Microscopes',
+        'slug' => 'microscopes',
+        'parent_id' => $parent->id,
+    ]);
+
+    CategorieMateriel::factory()->create([
+        'nom' => 'Balances',
+        'slug' => 'balances',
+        'parent_id' => $parent->id,
+    ]);
+
+    CategorieMateriel::factory()->create([
+        'nom' => 'Verrerie',
+        'slug' => 'verrerie',
+        'parent_id' => null,
+    ]);
+
+    $response = $this->getJson('/api/categorie-materiels?parent_id=' . $parent->id);
+
+    $response->assertOk()
+        ->assertJsonCount(2, 'data')
+        ->assertJsonFragment([
+            'id' => $enfant1->id,
+            'slug' => 'microscopes',
+        ]);
+});
