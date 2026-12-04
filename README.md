@@ -228,23 +228,7 @@ Nous avons également activé `Model::preventLazyLoading(! app()->isProduction()
 
 Cette solution améliore les performances et permet de détecter plus facilement les problèmes de chargement des relations.
 
-## Captures d'écran
 
-### Liste des matériels
-
-![Liste des matériels](docs/screenshots/liste-materiels.png)
-
-### Filtrage par catégorie
-
-![Filtrage par catégorie](docs/screenshots/filtre-categorie.png)
-
-### Authentification
-
-![Authentification](docs/screenshots/authentification.png)
-
-### Tests Laravel
-
-![Tests Laravel](docs/screenshots/tests-laravel.png)
 
 ## Captures d'écran
 
